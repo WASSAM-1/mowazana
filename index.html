@@ -211,10 +211,10 @@
   var VID = (function(){
     var k = 'mz_vid', v = null, i;
     try { v = localStorage.getItem(k); } catch (e) {}
-    if (!v || !/^V-[A-Z0-9]{6}$/.test(v)) {
-      var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint32Array(6);
-      try { crypto.getRandomValues(r); } catch (e) { for (i = 0; i < 6; i++) r[i] = Math.floor(Math.random() * 4294967296); }
-      v = 'V-'; for (i = 0; i < 6; i++) v += abc.charAt(r[i] % abc.length);
+    if (!v || !/^KSU-[0-9]{8}$/.test(v)) {
+      var r = new Uint32Array(8);
+      try { crypto.getRandomValues(r); } catch (e) { for (i = 0; i < 8; i++) r[i] = Math.floor(Math.random() * 4294967296); }
+      v = 'KSU-'; for (i = 0; i < 8; i++) v += String(r[i] % 10);
       try { localStorage.setItem(k, v); } catch (e) {}
     }
     return v;
