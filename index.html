@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة الموزونة للتحويل — جامعة الملك سعود</title>
+<meta name="description" content="احسب موزونة التحويل لكلية الحقوق أو كلية إدارة الأعمال بجامعة الملك سعود.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Thmanyah Serif Text';src:url('fonts/thmanyahseriftext-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Thmanyah Serif Text';src:url('fonts/thmanyahseriftext-Medium.otf') format('opentype');font-weight:500 600;font-style:normal;font-display:swap}
+@font-face{font-family:'Thmanyah Serif Text';src:url('fonts/thmanyahseriftext-Bold.otf') format('opentype');font-weight:700 900;font-style:normal;font-display:swap}
+  :root{
+    --bg:#F7F9FC; --card:#FFFFFF; --ink:#0F2537; --primary:#1E3A5F; --muted:#5B6B7F;
+    --line:#E2E8F0; --soft:#EEF2F7; --accent:#0F766E; --accent-soft:#ECFDF8; --gold:#B45309; --err:#B91C1C;
+    --font:'Thmanyah Serif Text','Noto Naskh Arabic',serif;
+    --r:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);min-height:100vh;
+       display:flex;justify-content:center;padding:20px 14px 40px;line-height:1.6}
+  button,input{font-family:inherit;color:inherit}
+  .num{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+
+  .card{width:100%;max-width:560px;background:var(--card);border-radius:var(--r);
+        box-shadow:0 1px 2px rgba(15,37,55,.06),0 12px 32px rgba(15,37,55,.08);overflow:hidden}
+
+  /* الترويسة */
+  .head{background:var(--ink);color:#fff;padding:26px 24px 22px;position:relative}
+  .head .tag{display:inline-block;font-size:12.5px;letter-spacing:.2px;color:#CFE0F2;border:1px solid rgba(255,255,255,.25);
+             border-radius:999px;padding:3px 12px;margin-bottom:12px}
+  .head h1{font-size:clamp(22px,5.6vw,28px);font-weight:700;line-height:1.35}
+  .head p{font-size:14.5px;color:#C9D6E3;margin-top:8px}
+
+  .body{padding:22px 20px 24px}
+  .label{font-size:14px;color:var(--muted);margin-bottom:8px;display:block}
+
+  /* اختيار المسار */
+  .tracks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+  .track{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 12px;text-align:right;cursor:pointer;
+         transition:border-color .15s, background .15s, box-shadow .15s}
+  .track b{display:block;font-size:16px;font-weight:700;color:var(--ink)}
+  .track span{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .track[aria-checked="true"]{border-color:var(--primary);background:#F2F6FB;box-shadow:0 0 0 3px rgba(30,58,95,.10)}
+  .track:focus-visible{outline:3px solid rgba(30,58,95,.35);outline-offset:2px}
+
+  /* الحقول */
+  .gsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+  .gbtn{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 10px;font-size:16px;font-weight:700;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink);transition:border-color .15s, background .15s, box-shadow .15s}
+  .gbtn svg{width:30px;height:30px;flex:none;color:var(--muted);transition:color .15s}
+  .gbtn[aria-checked="true"]{border-color:var(--primary);background:#F2F6FB;box-shadow:0 0 0 3px rgba(30,58,95,.10)}
+  .gbtn[aria-checked="true"] svg{color:var(--primary)}
+  .gbtn:focus-visible{outline:3px solid rgba(30,58,95,.35);outline-offset:2px}
+  .gsel.bad .gbtn{border-color:var(--err)}
+  .gmsg{font-size:12.5px;color:var(--err);min-height:18px;margin-bottom:10px}
+  .fields{display:grid;gap:14px}
+  .field{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;transition:border-color .15s}
+  .field:focus-within{border-color:var(--primary)}
+  .field.bad{border-color:var(--err)}
+  .field label{font-size:15px;font-weight:700;grid-column:1/2}
+  .field .max{font-size:12.5px;color:var(--muted);grid-column:2/3;justify-self:end}
+  .field input{grid-column:1/-1;width:100%;border:0;outline:0;background:transparent;font-size:30px;font-weight:700;direction:ltr;text-align:right;padding:2px 0}
+  .field input::placeholder{color:#C3CCD8;font-weight:400}
+  .field .msg{grid-column:1/-1;font-size:12.5px;color:var(--err);min-height:0}
+  .field[hidden]{display:none}
+
+  .formula{margin:16px 0 0;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:13.5px;color:var(--primary)}
+
+  .btn{margin-top:18px;width:100%;border:0;border-radius:14px;background:var(--primary);color:#fff;font-size:18px;font-weight:700;
+       padding:15px;cursor:pointer;transition:background .15s, transform .05s}
+  .btn:hover{background:var(--ink)}
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.65;cursor:default}
+
+  /* بطاقة النتيجة */
+  .result{margin-top:22px;border-radius:16px;background:var(--accent-soft);border:1.5px solid #A7E3D4;padding:20px 18px;display:none}
+  .result.show{display:block;animation:pop .35s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .result .rt{font-size:14px;color:var(--accent);font-weight:700}
+  .result .score{display:flex;align-items:baseline;gap:10px;margin:4px 0 2px}
+  .result .score b{font-size:clamp(52px,15vw,68px);line-height:1.05;color:var(--accent);font-weight:700}
+  .result .score span{font-size:16px;color:var(--muted)}
+  .result .sub{font-size:13.5px;color:var(--muted)}
+  .meter{height:10px;background:#fff;border-radius:999px;overflow:hidden;margin:12px 0 18px;border:1px solid #CDEFE5}
+  .meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .6s ease}
+
+  .parts{display:grid;gap:12px}
+  .part{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .part .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .part .row .n{font-size:14.5px;font-weight:700}
+  .part .row .v{font-size:20px;font-weight:700;color:var(--ink)}
+  .part .row .v small{font-size:12px;color:var(--muted);font-weight:400;margin-right:4px}
+  .part .calc{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .bar{height:8px;background:var(--soft);border-radius:999px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;transition:width .6s ease}
+  .part:nth-child(1) .bar i{background:var(--primary)}
+  .part:nth-child(2) .bar i{background:var(--gold)}
+  .part:nth-child(3) .bar i{background:var(--accent)}
+  .share{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .foot{padding:14px 20px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);text-align:center}
+
+  @media (min-width:640px){
+    body{padding:40px 20px 56px}
+    .head{padding:32px 32px 26px}
+    .body{padding:26px 30px 30px}
+    .fields{grid-template-columns:1fr 1fr}
+    .fields .field.wide{grid-column:1/-1}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+  <header class="head">
+    <span class="tag">جامعة الملك سعود · التحويل الداخلي</span>
+    <h1>حاسبة الموزونة للتحويل — جامعة الملك سعود</h1>
+    <p>اختر المسار، أدخل درجاتك، واحصل على موزونتك فوراً مع تفصيل مساهمة كل عنصر.</p>
+  </header>
+
+  <section class="body">
+    <span class="label" id="gLbl">أنت</span>
+    <div class="gsel" id="gsel" role="radiogroup" aria-labelledby="gLbl">
+      <button type="button" class="gbtn" role="radio" aria-checked="false" data-g="طالب">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="11" r="5.5"/><path d="M10.6 9.2c1.6-2.6 9.2-2.9 10.8 0"/><path d="M5.5 28c1.2-5.6 5.4-8.5 10.5-8.5s9.3 2.9 10.5 8.5"/></svg>
+        <span>طالب</span>
+      </button>
+      <button type="button" class="gbtn" role="radio" aria-checked="false" data-g="طالبة">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 15.5c0-6 3.4-10 7.5-10s7.5 4 7.5 10c0 2.6-1 4.6-2.4 5.8"/><path d="M8.5 15.5c0 2.6 1 4.6 2.4 5.8"/><circle cx="16" cy="13" r="4"/><path d="M5.5 28c1.2-5.2 5.2-7.6 10.5-7.6s9.3 2.4 10.5 7.6"/></svg>
+        <span>طالبة</span>
+      </button>
+    </div>
+    <div class="gmsg" id="gmsg" aria-live="polite"></div>
+
+    <span class="label" id="trackLbl">المسار / الكلية</span>
+    <div class="tracks" role="radiogroup" aria-labelledby="trackLbl">
+      <button type="button" class="track" role="radio" aria-checked="true" data-track="law">
+        <b>كلية الحقوق</b><span>قسم الحقوق · المعدل والقدرات</span>
+      </button>
+      <button type="button" class="track" role="radio" aria-checked="false" data-track="bus">
+        <b>كلية إدارة الأعمال</b><span>المعدل والقدرات والتحصيلي</span>
+      </button>
+    </div>
+
+    <form id="form" novalidate>
+      <div class="fields">
+        <div class="field wide" id="f-gpa">
+          <label for="gpa">المعدل الجامعي</label><span class="max">من 5.00</span>
+          <input id="gpa" class="num" inputmode="decimal" autocomplete="off" placeholder="4.25" aria-describedby="m-gpa">
+          <div class="msg" id="m-gpa" aria-live="polite"></div>
+        </div>
+        <div class="field" id="f-q">
+          <label for="q">درجة القدرات</label><span class="max">من 100</span>
+          <input id="q" class="num" inputmode="decimal" autocomplete="off" placeholder="85" aria-describedby="m-q">
+          <div class="msg" id="m-q" aria-live="polite"></div>
+        </div>
+        <div class="field" id="f-t" hidden>
+          <label for="t">درجة التحصيلي</label><span class="max">من 100</span>
+          <input id="t" class="num" inputmode="decimal" autocomplete="off" placeholder="80" aria-describedby="m-t">
+          <div class="msg" id="m-t" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="formula" id="formula"></div>
+      <button class="btn" id="calc" type="submit">احسب الموزونة</button>
+    </form>
+
+    <section class="result" id="result" aria-live="polite">
+      <div class="rt" id="rTitle">موزونتك</div>
+      <div class="score"><b class="num" id="rScore">0</b><span>من 100</span></div>
+      <div class="sub" id="rSub"></div>
+      <div class="meter"><i id="rMeter"></i></div>
+      <div class="parts" id="parts"></div>
+    </section>
+  </section>
+
+  <footer class="foot">الحساب استرشادي وفق المعادلات المعتمدة أعلاه، والقرار النهائي للجامعة.</footer>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============ الإعدادات ============ */
+  var TRACKS = {
+    law: {
+      name: 'كلية الحقوق / قسم الحقوق',
+      formula: 'الموزونة = (المعدل × 15) + (القدرات × 0.25)',
+      parts: [
+        { key:'gpa', label:'المعدل الجامعي', w:15,   max:5   },
+        { key:'q',   label:'القدرات',        w:0.25, max:100 }
+      ]
+    },
+    bus: {
+      name: 'كلية إدارة الأعمال',
+      formula: 'الموزونة = (المعدل × 10) + (القدرات × 0.25) + (التحصيلي × 0.25)',
+      parts: [
+        { key:'gpa', label:'المعدل الجامعي', w:10,   max:5   },
+        { key:'q',   label:'القدرات',        w:0.25, max:100 },
+        { key:'t',   label:'التحصيلي',       w:0.25, max:100 }
+      ]
+    }
+  };
+  var LIMITS = { gpa:[0,5,'المعدل يجب أن يكون بين 0 و 5'], q:[0,100,'القدرات بين 0 و 100'], t:[0,100,'التحصيلي بين 0 و 100'] };
+
+  var track = 'law', busy = false, gender = null;
+  var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyjy-5CQat1lg2nmqX58MhEtYDct91hus2jCdyPFQF1LIy1RPjzzle5SjkUXm6pa95WCQ/exec';
+  // رمز زائر مجهول ثابت لهذا المتصفح (لا يحتوي أي بيانات شخصية)
+  var VID = (function(){
+    var k = 'mz_vid', v = null, i;
+    try { v = localStorage.getItem(k); } catch (e) {}
+    if (!v || !/^V-[A-Z0-9]{6}$/.test(v)) {
+      var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint32Array(6);
+      try { crypto.getRandomValues(r); } catch (e) { for (i = 0; i < 6; i++) r[i] = Math.floor(Math.random() * 4294967296); }
+      v = 'V-'; for (i = 0; i < 6; i++) v += abc.charAt(r[i] % abc.length);
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+    return v;
+  })();
+  document.querySelectorAll('.gbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      gender = b.dataset.g;
+      document.querySelectorAll('.gbtn').forEach(function(x){ x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+      $('gsel').classList.remove('bad'); $('gmsg').textContent = '';
+    });
+  });
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ============ تحويل الأرقام العربية والفواصل ============ */
+  function toNumber(str){
+    var s = String(str || '').trim()
+      .replace(/[٠-٩]/g, function(d){ return d.charCodeAt(0) - 0x0660; })
+      .replace(/[۰-۹]/g, function(d){ return d.charCodeAt(0) - 0x06F0; })
+      .replace(/[٫،,]/g, '.').replace(/\s+/g, '');
+    if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+  function round2(n){ return Math.round((n + Number.EPSILON) * 100) / 100; }
+  function show(n){ return round2(n).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1'); }
+
+  /* ============ اختيار المسار ============ */
+  function setTrack(t){
+    track = t;
+    document.querySelectorAll('.track').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.track === t ? 'true' : 'false'); });
+    $('f-t').hidden = (t !== 'bus');
+    $('f-q').classList.toggle('wide', t !== 'bus');
+    if (t !== 'bus') { $('t').value = ''; clearErr('t'); }
+    $('formula').textContent = TRACKS[t].formula;
+    $('result').classList.remove('show');
+  }
+  document.querySelectorAll('.track').forEach(function(b){
+    b.addEventListener('click', function(){ setTrack(b.dataset.track); });
+    b.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); var n = track === 'law' ? 'bus' : 'law'; setTrack(n); document.querySelector('[data-track="'+n+'"]').focus(); }
+    });
+  });
+
+  /* ============ التحقق ============ */
+  function setErr(k, m){ $('f-'+k).classList.add('bad'); $('m-'+k).textContent = m; }
+  function clearErr(k){ $('f-'+k).classList.remove('bad'); $('m-'+k).textContent = ''; }
+  ['gpa','q','t'].forEach(function(k){ $(k).addEventListener('input', function(){ clearErr(k); }); });
+
+  function readInputs(){
+    var keys = TRACKS[track].parts.map(function(p){ return p.key; });
+    var vals = {}, ok = true;
+    keys.forEach(function(k){
+      var raw = $(k).value, n = toNumber(raw), L = LIMITS[k];
+      if (raw.trim() === '') { setErr(k, 'هذا الحقل مطلوب'); ok = false; return; }
+      if (isNaN(n) || n < L[0] || n > L[1]) { setErr(k, L[2]); ok = false; return; }
+      if (k === 'gpa' && !/^\d+(\.\d{1,2})?$/.test(String(n))) { setErr(k, 'اكتب المعدل بمنزلتين عشريتين كحد أقصى'); ok = false; return; }
+      clearErr(k); vals[k] = n;
+    });
+    return ok ? vals : null;
+  }
+
+  /* ============ الحساب والعرض ============ */
+  function render(vals){
+    var T = TRACKS[track], total = 0;
+    var parts = T.parts.map(function(p){ var v = vals[p.key] * p.w; total += v; return { p:p, v:v, cap:p.max * p.w }; });
+    total = round2(total);
+
+    $('rTitle').textContent = 'موزونتك — ' + T.name;
+    $('rScore').textContent = show(total);
+    $('rSub').textContent = T.formula;
+    var box = $('parts'); box.innerHTML = '';
+    parts.forEach(function(x){
+      var el = document.createElement('div'); el.className = 'part';
+      var share = total > 0 ? Math.round(x.v / total * 100) : 0;
+      el.innerHTML =
+        '<div class="row"><span class="n"></span><span class="v num"></span></div>' +
+        '<div class="calc num"></div><div class="bar"><i></i></div><div class="share"></div>';
+      el.querySelector('.n').textContent = x.p.label;
+      el.querySelector('.v').textContent = show(x.v);
+      var sm = document.createElement('small'); sm.textContent = 'من ' + show(x.cap); el.querySelector('.v').appendChild(sm);
+      el.querySelector('.calc').textContent = show(vals[x.p.key]) + ' × ' + x.p.w;
+      el.querySelector('.share').textContent = 'تمثّل ' + share + '% من موزونتك';
+      box.appendChild(el);
+      requestAnimationFrame(function(){ el.querySelector('.bar i').style.width = (x.v / x.cap * 100) + '%'; });
+    });
+    var r = $('result'); r.classList.remove('show'); void r.offsetWidth; r.classList.add('show');
+    requestAnimationFrame(function(){ $('rMeter').style.width = Math.min(total, 100) + '%'; });
+    if (window.matchMedia('(max-width:639px)').matches) r.scrollIntoView({ behavior:'smooth', block:'start' });
+    return total;
+  }
+
+  /* ============ الإرسال الصامت (مباشرة لسكربت جوجل) ============ */
+  var sent = {};
+  function opKey(vals){ return [gender, track, vals.gpa, vals.q, track === 'bus' ? vals.t : '-'].join('|'); }
+  function silentLog(vals, total){
+    var key = opKey(vals);
+    if (sent[key]) return;
+    sent[key] = true;
+    var body = JSON.stringify({ vid: VID, gender: gender, track: track, gpa: vals.gpa, q: vals.q, t: track === 'bus' ? vals.t : null, score: total,
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) });
+    var fail = function(){ delete sent[key]; };
+    try {
+      if (window.fetch) {
+        fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', keepalive: true, cache: 'no-store', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body
+        }).catch(function(){
+          try { if (navigator.sendBeacon && navigator.sendBeacon(WEB_APP_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return; } catch (x) {}
+          fail();
+        });
+      } else if (navigator.sendBeacon) {
+        if (!navigator.sendBeacon(WEB_APP_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }))) fail();
+      } else { fail(); }
+    } catch (x) { fail(); }
+  }
+
+  /* ============ زر الحساب (مع منع النقر المتكرر) ============ */
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (busy) return;
+    var vals = readInputs();
+    if (!gender) { $('gsel').classList.add('bad'); $('gmsg').textContent = 'اختر: طالب أو طالبة'; }
+    if (!vals || !gender) return;
+    busy = true; $('calc').disabled = true;
+    var total = render(vals);
+    silentLog(vals, total);
+    setTimeout(function(){ busy = false; $('calc').disabled = false; }, 1200);
+  });
+
+  setTrack('law');
+})();
+</script>
+</body>
+</html>
